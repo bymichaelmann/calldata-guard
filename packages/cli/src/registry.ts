@@ -55,13 +55,20 @@ export class Registry {
     for (const p of paths) {
       if (existsSync(p)) {
         const raw = readFileSync(p, 'utf-8');
-        this.entries = JSON.parse(raw) as RegistryEntry[];
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && 'selectors' in parsed) {
+          // Dict format: { selectors: { '0x...': { signatures: [...], collides: bool } }, metadata: {...} }
+          this.entries = this.deduplicateEntries(this.parseRegistryDict(parsed));
+        } else {
+          // Flat array format
+          this.entries = this.deduplicateEntries(parsed as RegistryEntry[]);
+        }
         this.loaded = true;
         return;
       }
     }
 
-    this.entries = this.getBuiltInRegistry();
+    this.entries = this.deduplicateEntries(this.getBuiltInRegistry());
     this.loaded = true;
   }
 
@@ -163,6 +170,57 @@ export class Registry {
       poisonedSelectors,
       topCollisions,
     };
+  }
+
+  /**
+   * Convert a dict-format registry ({ selectors: {...}, metadata: {...} }) into RegistryEntry[].
+   * Trust mapping: "canonical" → "high", "community" → "medium", anything else → "low".
+   */
+  private parseRegistryDict(parsed: { selectors: Record<string, { signatures: Array<{ sig: string; sources: string[]; trust: string }> }> }): RegistryEntry[] {
+    const entries: RegistryEntry[] = [];
+    for (const [selector, entry] of Object.entries(parsed.selectors)) {
+      const sigs = entry.signatures || [];
+      for (const sig of sigs) {
+        let trust: RegistryEntry['trust'];
+        switch (sig.trust) {
+          case 'canonical':
+            trust = 'high';
+            break;
+          case 'community':
+            trust = 'medium';
+            break;
+          default:
+            trust = 'low';
+        }
+        entries.push({
+          selector,
+          signature: sig.sig,
+          trust,
+          sources: sig.sources,
+        });
+      }
+    }
+    return entries;
+  }
+
+  /**
+   * Merge entries with the same selector+signature by combining their sources
+   * (deduplicating individual source strings). Returns a new array.
+   */
+  private deduplicateEntries(entries: RegistryEntry[]): RegistryEntry[] {
+    const map = new Map<string, RegistryEntry>();
+    for (const entry of entries) {
+      const key = `${entry.selector}:${entry.signature}`;
+      const existing = map.get(key);
+      if (existing) {
+        // Merge sources, preserving trust from the first occurrence
+        const merged = new Set([...existing.sources, ...entry.sources]);
+        existing.sources = Array.from(merged);
+      } else {
+        map.set(key, { ...entry, sources: [...entry.sources] });
+      }
+    }
+    return Array.from(map.values());
   }
 
   private getBuiltInRegistry(): RegistryEntry[] {
