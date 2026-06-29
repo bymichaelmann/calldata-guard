@@ -1,0 +1,40 @@
+{
+  "name": "@calldata-guard/core",
+  "version": "0.1.0",
+  "description": "Core decoding engine for calldata-guard — provenance-aware EVM calldata/event decoding with multi-candidate resolution",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "ethereum",
+    "evm",
+    "calldata",
+    "decoder",
+    "signature",
+    "4byte",
+    "selector",
+    "collision"
+  ],
+  "license": "MIT",
+  "author": "Michael Mann <michaelmann@disroot.org>",
+  "dependencies": {
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

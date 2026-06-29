@@ -1,0 +1,42 @@
+{
+  "selectors": {
+    "0xa9059cbb": {
+      "signatures": [
+        { "sig": "transfer(address,uint256)", "sources": ["4bytes-directory", "erc-standards"], "trust": "canonical" }
+      ],
+      "collides": false
+    },
+    "0x23b872dd": {
+      "signatures": [
+        { "sig": "transferFrom(address,address,uint256)", "sources": ["4bytes-directory", "erc-standards"], "trust": "canonical" },
+        { "sig": "safeTransferFrom(address,address,uint256)", "sources": ["4bytes-directory"], "trust": "community" }
+      ],
+      "collides": true
+    },
+    "0x095ea7b3": {
+      "signatures": [
+        { "sig": "approve(address,uint256)", "sources": ["4bytes-directory", "erc-standards"], "trust": "canonical" }
+      ],
+      "collides": false
+    },
+    "0x18160ddd": {
+      "signatures": [
+        { "sig": "totalSupply()", "sources": ["4bytes-directory", "erc-standards"], "trust": "canonical" }
+      ],
+      "collides": false
+    },
+    "0x70a08231": {
+      "signatures": [
+        { "sig": "balanceOf(address)", "sources": ["4bytes-directory", "erc-standards"], "trust": "canonical" }
+      ],
+      "collides": false
+    }
+  },
+  "metadata": {
+    "builtAt": "test",
+    "sources": ["4bytes-directory", "erc-standards"],
+    "totalSelectors": 5,
+    "totalCollisions": 1,
+    "totalSignatures": 6
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@calldata-guard/registry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Provenance-aware EVM signature registry builder with multi-source collation and collision detection",
+  "main": "dist/build.js",
+  "types": "dist/types.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "build:registry": "node dist/build.js",
+    "clean": "rm -rf dist registry",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}

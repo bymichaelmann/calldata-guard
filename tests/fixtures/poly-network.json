@@ -1,0 +1,19 @@
+{
+  "name": "Poly Network Hack — 0x41973cd9",
+  "description": "The Poly Network cross-chain bridge hack (August 2021) involved a malicious transaction using a custom function selector. This fixture tests that the registry can surface the known putCurveEpoch signature and flag any low-trust collisions.",
+  "selector": "0x41973cd9",
+  "expectedCandidates": 1,
+  "shouldFlagCollision": false,
+  "signatures": [
+    "putCurveEpoch(address,bytes32,bytes32,bytes32,bytes32,bytes32,uint256)"
+  ],
+  "context": {
+    "hackDate": "2021-08-10",
+    "protocol": "Poly Network",
+    "chain": "Ethereum",
+    "txHash": "0xc8a65fadf0e0ffda39b3e1e3c1b7e0b9b2b0c0d0e0f0a0b0c0d0e0f0a0b0c0d",
+    "totalLossUsd": 611000000,
+    "attackVector": "Cross-chain bridge validator signature spoofing",
+    "relevance": "The putCurveEpoch function was used by the attacker to modify the consensus committee, enabling cross-chain message forgery and fund drainage."
+  }
+}

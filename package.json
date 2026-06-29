@@ -1,0 +1,18 @@
+{
+  "name": "calldata-guard",
+  "version": "0.1.0",
+  "description": "A provenance-aware EVM calldata/event decoding library with multi-candidate resolution and collision detection",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "author": "Michael Mann <michaelmann@disroot.org>",
+  "license": "MIT",
+  "scripts": {
+    "build": "npm run build -w packages/core",
+    "clean": "rm -rf packages/*/dist node_modules"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Run tests
+        run: npx vitest run
+
+      - name: Build registry from sources
+        run: bash build-registry.sh
+
+      - name: Verify registry reproducibility
+        run: bash build-registry.sh --diff
+
+      - name: Lint JSON files
+        run: |
+          for f in registry/v1/*.json; do
+            echo "Validating $f..."
+            jq empty "$f" || { echo "Invalid JSON: $f"; exit 1; }
+          done
+
+  registry-integrity:
+    name: Registry Integrity Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate registry dataset
+        run: |
+          echo "Checking registry integrity..."
+          REGISTRY="registry/v1/registry.json"
+          REPORT="registry/v1/provenance-report.json"
+
+          # Verify registry exists and is valid JSON
+          jq empty "$REGISTRY" || { echo "Invalid registry.json"; exit 1; }
+
+          # Verify selectors object exists
+          jq -e '.selectors' "$REGISTRY" > /dev/null || { echo "Missing selectors key"; exit 1; }
+
+          # Verify metadata exists
+          jq -e '.metadata' "$REGISTRY" > /dev/null || { echo "Missing metadata key"; exit 1; }
+
+          # Verify totalSelectors matches actual count
+          ACTUAL_SELECTORS=$(jq '.selectors | length' "$REGISTRY")
+          DECLARED_SELECTORS=$(jq '.metadata.totalSelectors' "$REGISTRY")
+          if [ "$ACTUAL_SELECTORS" -ne "$DECLARED_SELECTORS" ]; then
+            echo "Selector count mismatch: actual=$ACTUAL_SELECTORS declared=$DECLARED_SELECTORS"
+            exit 1
+          fi
+          echo "  ✓ $ACTUAL_SELECTORS selectors verified"
+
+          # Verify totalSignatures
+          ACTUAL_SIGS=$(jq '[.selectors[] | .signatures | length] | add' "$REGISTRY")
+          DECLARED_SIGS=$(jq '.metadata.totalSignatures' "$REGISTRY")
+          if [ "$ACTUAL_SIGS" -ne "$DECLARED_SIGS" ]; then
+            echo "Signature count mismatch: actual=$ACTUAL_SIGS declared=$DECLARED_SIGS"
+            exit 1
+          fi
+          echo "  ✓ $ACTUAL_SIGS signatures verified"
+
+          # Verify totalCollisions
+          ACTUAL_COLLISIONS=$(jq '[.selectors[] | select(.collides == true)] | length' "$REGISTRY")
+          DECLARED_COLLISIONS=$(jq '.metadata.totalCollisions' "$REGISTRY")
+          if [ "$ACTUAL_COLLISIONS" -ne "$DECLARED_COLLISIONS" ]; then
+            echo "Collision count mismatch: actual=$ACTUAL_COLLISIONS declared=$DECLARED_COLLISIONS"
+            exit 1
+          fi
+          echo "  ✓ $ACTUAL_COLLISIONS collision sets verified"
+
+          echo "  All integrity checks passed."
+
+      - name: Validate provenance report
+        run: |
+          echo "Validating provenance report..."
+          jq empty "registry/v1/provenance-report.json" || { echo "Invalid provenance-report.json"; exit 1; }
+
+          # Verify report has required fields
+          jq -e '.summary' registry/v1/provenance-report.json > /dev/null || { echo "Missing summary"; exit 1; }
+          jq -e '.perSource' registry/v1/provenance-report.json > /dev/null || { echo "Missing perSource"; exit 1; }
+          jq -e '.collisionSets' registry/v1/provenance-report.json > /dev/null || { echo "Missing collisionSets"; exit 1; }
+
+          echo "  ✓ Provenance report valid."
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check TypeScript compilation
+        run: npx tsc --noEmit
+
+      - name: Check build-registry.sh shell syntax
+        run: bash -n build-registry.sh

@@ -1,0 +1,60 @@
+[
+  {
+    "selector": "0x23b872dd",
+    "label": "ERC20 transferFrom vs ERC721 transferFrom (with poisoning)",
+    "expectedCandidates": 2,
+    "shouldFlagCollision": true,
+    "signatures": [
+      "transferFrom(address,address,uint256)",
+      "someMaliciousFunction(uint256,address,bytes)"
+    ]
+  },
+  {
+    "selector": "0x095ea7b3",
+    "label": "ERC20 approve vs ERC721 approve (with poisoning)",
+    "expectedCandidates": 2,
+    "shouldFlagCollision": true,
+    "signatures": [
+      "approve(address,uint256)",
+      "poisonedApprove(bytes32,uint256)"
+    ]
+  },
+  {
+    "selector": "0x18160ddd",
+    "label": "totalSupply with collision",
+    "expectedCandidates": 2,
+    "shouldFlagCollision": true,
+    "signatures": [
+      "totalSupply()",
+      "getTotal()"
+    ]
+  },
+  {
+    "selector": "0xa9059cbb",
+    "label": "transfer with poisoning variant",
+    "expectedCandidates": 2,
+    "shouldFlagCollision": true,
+    "signatures": [
+      "transfer(address,uint256)",
+      "fakeTransfer(address,uint256,bool)"
+    ]
+  },
+  {
+    "selector": "0x42842e0e",
+    "label": "safeTransferFrom (no collision)",
+    "expectedCandidates": 1,
+    "shouldFlagCollision": false,
+    "signatures": [
+      "safeTransferFrom(address,address,uint256)"
+    ]
+  },
+  {
+    "selector": "0x70a08231",
+    "label": "balanceOf (no collision)",
+    "expectedCandidates": 1,
+    "shouldFlagCollision": false,
+    "signatures": [
+      "balanceOf(address)"
+    ]
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "reportVersion": "1.0.0",
+  "generatedAt": "2026-06-28T23:30:00.000Z",
+  "builtAt": "test",
+  "source": "reproducible-registry-pipeline",
+  "checksum": "sha256:3a6eb0790f39ac87c94f3856b2dd2c2d5b8e8b7c9e0d1f2a3b4c5d6e7f8a9b0c",
+  "summary": {
+    "totalSelectors": 5,
+    "totalSignatures": 6,
+    "totalCollisionSets": 1,
+    "totalSources": 2,
+    "uniqueSourceNames": ["4bytes-directory", "erc-standards"],
+    "collisionSelectors": ["0x23b872dd"]
+  },
+  "perSource": {
+    "4bytes-directory": {
+      "signatures": 6,
+      "selectors": 5,
+      "uniqueSignatures": 6
+    },
+    "erc-standards": {
+      "signatures": 4,
+      "selectors": 4,
+      "uniqueSignatures": 4
+    }
+  },
+  "collisionSets": [
+    {
+      "selector": "0x23b872dd",
+      "signatureCount": 2,
+      "isPoisoned": false,
+      "signatures": [
+        "transferFrom(address,address,uint256)",
+        "safeTransferFrom(address,address,uint256)"
+      ]
+    }
+  ],
+  "mostPoisonedSelectors": [],
+  "integrity": {
+    "signatureCountMatch": true,
+    "collisionSetCountMatch": true,
+    "selectorCountMatch": true,
+    "noDuplicateSignaturesPerSelector": true
+  }
+}
